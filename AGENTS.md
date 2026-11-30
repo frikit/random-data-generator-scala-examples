@@ -65,8 +65,8 @@ tool from the showcase's directory.
 - **Reading the API.** Use the family's documentation, the README of random-data-generator-scala (its "Limits of
   this version") and the public API of the pinned commits, not memory. Where the library does not do what a showcase
   needs, say so in the showcase's README and handle it in the open (an override, a fixture), never by hiding it.
-- **Sessions.** Generate in the test body, on the test's thread: `RdgSuite` keeps the test's session in a
-  `DynamicVariable`, which code on other threads (an `IO`, a `Future`) does not reliably see. A fixture takes the
+- **Sessions.** Generate in the test body, on the test's thread: `RdgSuite` keeps the test's session on that thread
+  only, and on other threads (an `IO`, a `Future`) `rdgSession` fails. A fixture takes the
   test's session with `using` and builds its own from `session.config`, with every added generator seeded from a
   named stream (`RandomDataGenerator.streamConfig`), so the test's seed replays it.
 - **Adding a showcase** (after the owner agrees):

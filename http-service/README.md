@@ -51,20 +51,13 @@ test("a second book with the same ISBN is refused with 409") {
 }
 ```
 
-The ScalaTest `RdgSuite` supports synchronous suites only, and keeps the test's session in a `DynamicVariable`, a
-value bound to the test's thread. So every request body is generated in the test body, and only then does the test
-run the route, synchronously, with `routes.orNotFound.run(request).unsafeRunSync()` (`TestClient`).
+The ScalaTest `RdgSuite` supports synchronous suites only, and keeps the test's session on the test's thread only.
+So every request body is generated in the test body, and only then does the test run the route, synchronously, with
+`routes.orNotFound.run(request).unsafeRunSync()` (`TestClient`).
 
-An `rdg[A]` inside an `IO` runs on cats-effect's threads, where the session is not the test's. A `DynamicVariable`
-is inherited by the threads a test starts, so what that `rdg[A]` gets depends on when cats-effect started its threads:
-
-- **In the suite whose test started them**, the threads keep that test's session: in that test the `IO` draws from
-  the right session, and in the later tests of the suite it silently draws from that first test's session, so their
-  seeds no longer replay what they generated.
-- **In every other suite, or when cats-effect started before any test**, the threads have no session, and `rdg[A]`
-  fails with `IllegalStateException` ("exists only while a test runs").
-- **The MUnit `RdgSuite`** behaves the same for a test that returns a `Future`: its body may see the session of an
-  earlier test.
+An `rdg[A]` inside an `IO` runs on cats-effect's threads, which have no session: there `rdg[A]` fails with an
+`IllegalStateException` that says how to pass the session in, rather than draw from another test's seed. The MUnit
+`RdgSuite` behaves the same in a `Future` that a test returns.
 
 When generation has to happen on another thread, hand the session over explicitly. Take it in the test body and pass
 it with `using`:
