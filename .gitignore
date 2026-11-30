@@ -1,0 +1,23 @@
+# Build output of sbt, its meta-build and Mill
+target/
+**/project/project/
+.bsp/
+# The global base of sbt --no-global, which scripts/check.sh uses
+**/project/.sbtboot/
+out/
+
+# The repository's own Maven repository: the pinned core and scala modules that scripts/install_core.sh and
+# scripts/install_scala.sh build
+.rdg-local-repo/
+
+# Editors and tools
+.idea/
+.vscode/
+.metals/
+.bloop/
+.scala-build/
+*.iml
+.DS_Store
+*.log
+
+.claude/

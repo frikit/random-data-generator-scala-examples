@@ -1,0 +1,68 @@
+//| mill-version: 1.4.0
+// A bank ledger in plain Scala 3, tested with MUnit and random-data-generator.
+package build
+
+import mill.*
+import mill.scalalib.*
+import mill.scalalib.scalafmt.ScalafmtModule
+
+import java.nio.file.Files
+import java.security.MessageDigest
+
+object ledger extends ScalaModule with ScalafmtModule {
+  // Sources in src/ and tests in test/src/, next to build.mill.
+  override def moduleDir = super.moduleDir / os.up
+
+  def scalaVersion = "3.3.9"
+
+  // The random-data-generator builds this showcase uses: the pins in ../rdg.properties (scripts/verify_pins.sh).
+  val rdgCoreVersion = "1.0.0-dev.ff0558b746af"
+  val rdgScalaVersion = "1.0.0-dev.43b734e5539c"
+
+  def scalacOptions = Seq("-release", "17", "-deprecation", "-feature", "-unchecked", "-Werror")
+
+  // The family's development builds come from the repository's own Maven repository, which only the install scripts
+  // write; everything else comes from Maven Central. Neither Maven local nor Ivy local takes part. An input, so that
+  // every run checks the records again: a jar that the install scripts did not build and record is refused.
+  def rdgLocalRepository = Task.Input {
+    val repository = moduleDir / os.up / ".rdg-local-repo"
+    val modules = Seq(
+      ("random-data-generator-core", rdgCoreVersion, "rdg-core-revision.txt"),
+      ("random-data-generator-scala_3", rdgScalaVersion, "rdg-scala-revision.txt"),
+      ("random-data-generator-munit_3", rdgScalaVersion, "rdg-scala-revision.txt")
+    )
+    val problems = modules.filter(_._2.contains("-dev.")).flatMap { (artifactId, version, record) =>
+      val directory = repository / "io" / "github" / "frikit" / artifactId / version
+      val jar = directory / s"$artifactId-$version.jar"
+      val commit = version.substring(version.indexOf("-dev.") + "-dev.".length)
+      val recorded = if (os.isFile(directory / record)) os.read(directory / record).trim.split(' ').toList else Nil
+      val matches = os.isFile(jar) && (recorded match {
+        case List(revision, digest) =>
+          val actual = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(jar.toNIO))
+          revision.startsWith(commit) && digest == actual.map(byte => f"$byte%02x").mkString
+        case _ => false
+      })
+      Option.unless(matches)(
+        s"$repository has no $artifactId $version recorded by the install scripts. Run scripts/install_core.sh " +
+          "and scripts/install_scala.sh from the repository root and retry."
+      )
+    }
+    if (problems.nonEmpty) Task.fail(problems.mkString("\n"))
+    else repository.toNIO.toUri.toString
+  }
+
+  // Mill puts the repositories in front of coursier's defaults, Ivy local and Maven Central; these two alone resolve.
+  // The test module takes the same, as Mill's test modules do.
+  override def repositoriesTask: Task[Seq[coursier.Repository]] = Task.Anon {
+    Seq(rdgLocalRepository(), "https://repo1.maven.org/maven2").map(root => coursier.MavenRepository(root))
+  }
+
+  object test extends ScalaTests with TestModule.Munit with ScalafmtModule {
+    def mvnDeps = Seq(
+      mvn"org.scalameta::munit:1.3.6",
+      mvn"io.github.frikit:random-data-generator-core:$rdgCoreVersion",
+      mvn"io.github.frikit::random-data-generator-scala:$rdgScalaVersion",
+      mvn"io.github.frikit::random-data-generator-munit:$rdgScalaVersion"
+    )
+  }
+}
