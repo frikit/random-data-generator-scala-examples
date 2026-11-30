@@ -17,7 +17,7 @@ API its README names**, so what a reader copies from it works.
    only places that talk to agents; `llms.txt` is an index of the docs and says nothing else.
 2. **Conventional Commits**, one logical change per commit, factual messages with no trailers (`feat(http-service):`,
    `fix(domain-munit):`, `build(deps):`, `docs:`, `chore:`). Never change the git identity (`git config user.*`).
-3. **Run `scripts/check.sh` before every commit.** It installs the pinned builds, checks that every showcase names
+3. **Run `scripts/check.sh` before every commit.** It checks the names the docs give, installs the pinned builds, checks that every showcase names
    them and that every Scala file has the license header, and builds and tests every showcase from clean,
    formatting included.
 4. **Never weaken a test to make it pass.** A showcase's tests are its demonstration: never lower a count, drop a
@@ -52,8 +52,7 @@ API its README names**, so what a reader copies from it works.
 - **A JDK 21 or later** as `JAVA_HOME` (on macOS, `/usr/libexec/java_home -v 21`); the code targets Java 17.
 - **On `PATH`:** `git`, `python3` (the documentation check), and the `sbt` runner and `mill` (`scripts/check.sh`
   stops without them).
-- **Network:** Maven Central and the plugin repositories of the builds; GitHub when a sibling checkout lacks a
-  pinned commit.
+- **Network:** Maven Central; GitHub when a sibling checkout lacks a pinned commit.
 - **The pinned builds:** `scripts/install_core.sh` and `scripts/install_scala.sh` build core at `coreRevision` and scala at
   `rdgScalaRevision` from the sibling checkouts `../random-data-generator-core` and `../random-data-generator-scala` (or
   `RDG_CORE_DIR`, `RDG_SCALA_DIR`) when they have those commits, else from GitHub, and never touch the checkouts.
@@ -71,6 +70,7 @@ API its README names**, so what a reader copies from it works.
 | `http-service/` | sbt showcase: a lending library's HTTP service on http4s; `LibraryFixtures` holds its fixtures |
 | `domain-munit/` | Mill showcase: a bank ledger in plain Scala 3; `LedgerFixtures` holds its fixtures |
 | `scripts/check.sh` | The gate |
+| `scripts/verify_contributor_docs.py`, `scripts/contributor-docs-allowlist.txt` | The docs check that `scripts/check.sh` runs first, and its exceptions |
 | `scripts/install_core.sh`, `scripts/install_scala.sh` | Build the pinned commits and publish them into `.rdg-local-repo/` |
 | `scripts/verify_pins.sh` | Fails when a showcase's build names other versions than the pins |
 | `rdg.properties` | The pins: `coreRevision`, `coreVersion`, `rdgScalaRevision`, `rdgScalaVersion` |
@@ -117,6 +117,9 @@ tool from the showcase's directory.
   `rdgScalaRevision` and `rdgScalaVersion`, together, in `rdg.properties` and in every showcase's build; the scala
   commit must pin the same core commit. Both commits must be on their repository's `main`. Then reread what `AGENTS.md` and the READMEs say
   about the library's behaviour: a new pin can make a sentence untrue.
+- **Upgrading a dependency** (after the owner agrees): change its version in the showcase's build
+  (`http-service/build.sbt` and `http-service/project/plugins.sbt`, `domain-munit/build.mill`) to the latest stable
+  release on Maven Central, run `scripts/check.sh`, and say in the showcase's README if what it shows changes.
 - **Seeds.** Tests that are not pinned run with a new seed each time. A test must pass for every seed; if it fails,
   replay the printed seed and fix the cause.
 
