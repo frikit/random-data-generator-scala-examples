@@ -1,0 +1,13 @@
+# random-data-generator-scala-examples
+
+> Showcases of random-data-generator in Scala 3: small but real projects, each with its own build, whose tests show how a team uses random-data-generator-core with the Scala API and RdgSuite of random-data-generator-scala.
+
+## Docs
+
+- [README](README.md): the showcases, the pinned versions, and how to build and check them
+- [http-service](http-service/README.md): the http4s service (sbt): requests generated with rdg[A] in ScalaTest, run against the routes
+- [domain-munit](domain-munit/README.md): the ledger domain (Mill): MUnit suites over generated accounts and transfers, seeded and replayed
+
+## Development
+
+- [AGENTS.md](AGENTS.md): contributor rules, layout, commands, how to work and the definition of done

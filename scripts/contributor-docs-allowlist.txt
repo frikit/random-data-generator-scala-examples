@@ -1,0 +1,9 @@
+# Exceptions for scripts/verify_contributor_docs.py: one per line, as "name <text>", "unchecked <glob>" or "unlisted <glob>".
+
+# Core's configuration type, which the READMEs name.
+name GeneratorConfig
+# What rdgSession throws off the test's thread, which http-service's README names.
+name IllegalStateException
+
+# The file that only imports AGENTS.md.
+unlisted CLAUDE.md

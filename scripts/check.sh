@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# The gate: run it before every commit. It installs the pinned random-data-generator builds into .rdg-local-repo/,
-# checks that every showcase names them, checks the license header of every Scala file, and builds every showcase
-# from clean: formatting (scalafmt with the .scalafmt.conf of each showcase), compilation and tests. Any failure stops
-# it.
+# The gate: run it before every commit. It checks the names the docs give (scripts/verify_contributor_docs.py),
+# installs the pinned random-data-generator builds into .rdg-local-repo/, checks that every showcase names them,
+# checks the license header of every Scala file, and builds every showcase from clean: formatting (scalafmt with the
+# .scalafmt.conf of each showcase), compilation and tests. Any failure stops it.
 #
 # Usage: scripts/check.sh
 set -euo pipefail
@@ -20,6 +20,9 @@ fail() {
 }
 
 scripts/require_java21.sh
+# Every name the docs give (paths, classes, commands, links) still exists, and llms.txt indexes every
+# document. It takes a moment, so it runs before the builds.
+python3 -I scripts/verify_contributor_docs.py . || fail "the docs name something that does not exist"
 command -v sbt >/dev/null 2>&1 || fail "sbt is not on PATH; http-service and scripts/install_scala.sh build with it."
 command -v mill >/dev/null 2>&1 || fail "mill is not on PATH; domain-munit builds with it."
 
