@@ -23,7 +23,7 @@ import scala.collection.mutable.ListBuffer
  */
 class ReplayTest extends AnyFunSuite {
 
-  private val SbtReplay = """Replay with sbt: sbt 'testOnly (\S+) -- -z "([^"]+)" -Drdg\.scalatest\.seed=(-?\d+)'""".r
+  private val SbtReplay = """Replay with sbt: sbt 'testOnly (\S+) -- -t "([^"]+)" -Drdg\.scalatest\.seed=(-?\d+)'""".r
   private val Pin = """Override rdgSeed with Some\((-?\d+)L\)""".r
 
   test("the printed sbt command replays the failing test with the same book") {

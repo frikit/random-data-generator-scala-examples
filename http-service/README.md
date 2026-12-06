@@ -88,5 +88,5 @@ inside the `IO`, on the other thread.
 A failing test prints its seed with commands that replay it, such as:
 
 ```bash
-sbt 'testOnly io.github.frikit.rdg.examples.library.LibraryRoutesTest -- -z "a second book with the same ISBN is refused with 409" -Drdg.scalatest.seed=<the printed seed>'
+sbt 'testOnly io.github.frikit.rdg.examples.library.LibraryRoutesTest -- -t "a second book with the same ISBN is refused with 409" -Drdg.scalatest.seed=<the printed seed>'
 ```
