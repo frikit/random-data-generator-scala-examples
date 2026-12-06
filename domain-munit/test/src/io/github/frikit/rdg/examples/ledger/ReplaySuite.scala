@@ -29,7 +29,8 @@ class ReplaySuite extends munit.FunSuite {
     val MillReplay(module, suite, selector, seed) = MillReplay.findFirstIn(printed).getOrElse(fail(printed)): @unchecked
     assertEquals(module, "ledger.test", "Mill runs this suite in the test module of ledger")
     assert(suite.startsWith(classOf[ReplaySuite].getName), suite)
-    assertEquals(selector, "*.a month of transfers ends with no frozen account touched")
+    // MUnit selects by a glob over "<suite>.<test>"; the `$` of the anonymous suite's class name is a `*` in it.
+    assertEquals(selector, s"${suite.replace('$', '*')}.a month of transfers ends with no frozen account touched")
 
     // -Drdg.munit.seed=<seed> after -- becomes this system property in the test JVM.
     val (replayed, _) = run(Some(seed))

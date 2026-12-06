@@ -67,5 +67,5 @@ them and a printed seed replays them:
 A failing test prints its seed with commands that replay it, such as:
 
 ```bash
-mill ledger.test.testOnly 'io.github.frikit.rdg.examples.ledger.LedgerPropertiesSuite' -- "*.no account ever goes below its overdraft limit" -Drdg.munit.seed=<the printed seed>
+mill ledger.test.testOnly 'io.github.frikit.rdg.examples.ledger.LedgerPropertiesSuite' -- "io.github.frikit.rdg.examples.ledger.LedgerPropertiesSuite.no account ever goes below its overdraft limit" -Drdg.munit.seed=<the printed seed>
 ```
