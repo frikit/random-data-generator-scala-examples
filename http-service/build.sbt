@@ -1,8 +1,8 @@
 // A lending library's HTTP service on http4s, tested with ScalaTest and random-data-generator.
 
 // The random-data-generator builds this showcase uses: the pins in ../rdg.properties (scripts/verify_pins.sh).
-val rdgCoreVersion = "1.0.0-dev.d0d38f667db0"
-val rdgScalaVersion = "1.0.0-dev.b7379d33628a"
+val rdgCoreVersion = "1.0.0-dev.8b5f659f4bf7"
+val rdgScalaVersion = "1.0.0-dev.5f0c23b6f6cd"
 
 val http4sVersion = "0.23.39"
 val circeVersion = "0.14.17"

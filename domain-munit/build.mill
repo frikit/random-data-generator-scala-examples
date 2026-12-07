@@ -16,8 +16,8 @@ object ledger extends ScalaModule with ScalafmtModule {
   def scalaVersion = "3.3.9"
 
   // The random-data-generator builds this showcase uses: the pins in ../rdg.properties (scripts/verify_pins.sh).
-  val rdgCoreVersion = "1.0.0-dev.d0d38f667db0"
-  val rdgScalaVersion = "1.0.0-dev.b7379d33628a"
+  val rdgCoreVersion = "1.0.0-dev.8b5f659f4bf7"
+  val rdgScalaVersion = "1.0.0-dev.5f0c23b6f6cd"
 
   def scalacOptions = Seq("-release", "17", "-deprecation", "-feature", "-unchecked", "-Werror")
 
