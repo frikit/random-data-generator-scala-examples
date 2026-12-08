@@ -10,10 +10,10 @@ demonstration.
 - **Documentation of the Scala API:** [frikit.github.io/random-data-generator-core/scala/](https://frikit.github.io/random-data-generator-core/scala/),
   and the limits of this version in the
   [README of random-data-generator-scala](https://github.com/frikit/random-data-generator-scala#limits-of-this-version)
-- **Status:** nothing of the family is on Maven Central yet. Until the 1.0.0 releases, the showcases build against
-  pinned development builds (`1.0.0-dev.<commit>`) that the scripts below build from source and publish into
-  `.rdg-local-repo/`, a Maven repository of this repository's own. After 1.0.0 the builds name the released versions
-  and the install scripts go.
+- **Status:** nothing of the family is on Maven Central yet; the first release will be 0.1.0. Until then, the
+  showcases build against pinned development builds (`0.1.0-dev.<commit>`) that the scripts below build from source
+  and publish into `.rdg-local-repo/`, a Maven repository of this repository's own. Once the family is on Maven
+  Central, the builds name the released versions and the install scripts go.
 
 ## Showcases
 
@@ -48,7 +48,7 @@ scripts/install_core.sh && scripts/install_scala.sh
 
 | Property | What it is |
 | --- | --- |
-| `coreRevision`, `coreVersion` | The commit of random-data-generator-core, and its version `1.0.0-dev.<first 12 characters>` |
+| `coreRevision`, `coreVersion` | The commit of random-data-generator-core, and its version `0.1.0-dev.<first 12 characters>` |
 | `rdgScalaRevision`, `rdgScalaVersion` | The commit of random-data-generator-scala (its `scala`, `scalatest` and `munit` modules), and their version; not the version of the Scala compiler |
 
 - `scripts/install_core.sh` and `scripts/install_scala.sh` build those commits from a fresh clone, after checking
