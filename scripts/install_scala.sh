@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Installs the random-data-generator-scala modules (artifacts random-data-generator-scala_3, -scalatest_3 and
-# -munit_3) at rdgScalaRevision (rdg.properties) as rdgScalaVersion, the development version
-# 0.1.0-dev.<first 12 characters of rdgScalaRevision>, into .rdg-local-repo/ at the repository root, where the
-# showcases find them until they are on Maven Central. It never writes to ~/.m2 or ~/.ivy2/local. It builds a fresh
-# clone of that commit: the sibling checkout ${RDG_SCALA_DIR:-../random-data-generator-scala} when it has the commit,
-# else GitHub. The checkout itself is never touched. The scala repository's own sbt build produces the jars.
+# A released rdgScalaVersion (rdg.properties) comes from Maven Central, and this script does nothing. A development
+# build is built from its commit: this script installs the random-data-generator-scala modules (artifacts
+# random-data-generator-scala_3, -scalatest_3 and -munit_3) at rdgScalaRevision as rdgScalaVersion,
+# <X.Y.Z>-dev.<first 12 characters of rdgScalaRevision>, where X.Y.Z is scala's next release (its development line
+# without -SNAPSHOT, for example 0.2.0-dev.<sha12>), into .rdg-local-repo/ at the repository root, where the
+# showcases find them. It never writes to ~/.m2 or ~/.ivy2/local. It builds a fresh clone of that commit: the sibling
+# checkout ${RDG_SCALA_DIR:-../random-data-generator-scala} when it has the commit, else GitHub. The checkout itself
+# is never touched. The scala repository's own sbt build produces the jars.
 #
 # The modules depend on the core commit that the scala repository pins, and a showcase cannot take two core
 # versions, so the scala commit must pin the same coreRevision as this repository: core moves first, then scala, then
@@ -35,8 +37,9 @@ if [[ ! "$scala_revision" =~ ^[0-9a-f]{40}$ ]]; then
   echo "rdgScalaRevision in rdg.properties must be a full 40-character commit SHA, not '$scala_revision'." >&2
   exit 1
 fi
-if [[ "$scala_version" != "0.1.0-dev.${scala_revision:0:12}" ]]; then
-  echo "rdgScalaVersion $scala_version must be 0.1.0-dev.${scala_revision:0:12}, named after rdgScalaRevision." >&2
+if [[ ! "$scala_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-dev\.${scala_revision:0:12}$ ]]; then
+  echo "rdgScalaVersion $scala_version must be <X.Y.Z>-dev.${scala_revision:0:12}, named after rdgScalaRevision," \
+    "with X.Y.Z scala's next release." >&2
   exit 1
 fi
 
@@ -86,8 +89,8 @@ if ! git -C "$work/scala" merge-base --is-ancestor "$scala_revision" origin/main
 fi
 git -C "$work/scala" -c advice.detachedHead=false checkout --quiet "$scala_revision"
 
-# Both the core version and, while core is a development build, the core commit must match: once core is released,
-# both repositories drop coreRevision, and the version alone names the core.
+# Both the core version and, when core is a development build, the core commit must match. A released core has no
+# coreRevision in either repository, and the version alone names it.
 scala_core_version="$(property coreVersion "$work/scala/rdg.properties")"
 scala_core_revision="$(property coreRevision "$work/scala/rdg.properties")"
 if [[ "$scala_core_version" != "$core_version" || "$scala_core_revision" != "$core_revision" ]]; then
