@@ -10,10 +10,8 @@ demonstration.
 - **Documentation of the Scala API:** [frikit.github.io/random-data-generator-core/scala/](https://frikit.github.io/random-data-generator-core/scala/),
   and the limits of this version in the
   [README of random-data-generator-scala](https://github.com/frikit/random-data-generator-scala#limits-of-this-version)
-- **Status:** nothing of the family is on Maven Central yet; the first release will be 0.1.0. Until then, the
-  showcases build against pinned development builds (`0.1.0-dev.<commit>`) that the scripts below build from source
-  and publish into `.rdg-local-repo/`, a Maven repository of this repository's own. Once the family is on Maven
-  Central, the builds name the released versions and the install scripts go.
+- **Status:** the showcases build against the released 0.1.0 of random-data-generator-core and
+  random-data-generator-scala from Maven Central.
 
 ## Showcases
 
@@ -26,41 +24,41 @@ demonstration.
 
 Needs JDK 21 or later (the showcases compile for Java 17), sbt and Mill on `PATH` (each build names its own
 version: sbt 1.13.1 in `http-service/project/build.properties`, Mill 1.4.0 in the header of `domain-munit/build.mill`),
-and the sibling checkouts `../random-data-generator-core` and `../random-data-generator-scala`, or network access to
-clone them from GitHub.
+and network access to Maven Central.
 
 ```bash
 export JAVA_HOME=/path/to/jdk-21
-scripts/check.sh          # installs the pins, then checks, builds and tests every showcase from clean
+scripts/check.sh          # checks the pins, then checks, builds and tests every showcase from clean
 ```
 
-One showcase at a time, once the pins are installed:
+One showcase at a time:
 
 ```bash
-scripts/install_core.sh && scripts/install_scala.sh
 (cd http-service && sbt test)
 (cd domain-munit && mill ledger.test)
 ```
 
 ## The pins
 
-[`rdg.properties`](rdg.properties) pins the development builds every showcase uses:
+[`rdg.properties`](rdg.properties) pins the versions every showcase uses:
 
 | Property | What it is |
 | --- | --- |
-| `coreRevision`, `coreVersion` | The commit of random-data-generator-core, and its version `0.1.0-dev.<first 12 characters>` |
-| `rdgScalaRevision`, `rdgScalaVersion` | The commit of random-data-generator-scala (its `scala`, `scalatest` and `munit` modules), and their version; not the version of the Scala compiler |
+| `coreVersion` | The version of random-data-generator-core: `0.1.0`, from Maven Central |
+| `rdgScalaVersion` | The version of random-data-generator-scala (its `scala`, `scalatest` and `munit` modules): `0.1.0`, from Maven Central; not the version of the Scala compiler |
 
-- `scripts/install_core.sh` and `scripts/install_scala.sh` build those commits from a fresh clone, after checking
-  that each is on its repository's `main`, and publish them into `.rdg-local-repo/` (git-ignored), recording the
-  commit and each jar's SHA-256 beside the jar. They do nothing when the recorded jars are already there, and never
-  write to `~/.m2` or `~/.ivy2/local`.
-- The scala commit must pin the same core commit, because a showcase cannot take two versions of core:
-  `install_scala.sh` refuses otherwise, and the pins move core first, then scala, then this repository.
+- With released versions, `scripts/install_core.sh` and `scripts/install_scala.sh` do nothing. A development build
+  (`0.1.0-dev.<first 12 characters>`, with `coreRevision` or `rdgScalaRevision` naming its commit) is built from a
+  fresh clone, after checking that the commit is on its repository's `main`, and published into `.rdg-local-repo/`
+  (git-ignored), with the commit and each jar's SHA-256 recorded beside the jar. The scripts never write to `~/.m2`
+  or `~/.ivy2/local`.
+- The scala version must be built against the same core, because a showcase cannot take two versions of core: the
+  pins move core first, then scala, then this repository. For development builds, the scala commit must pin the same
+  core commit; `install_scala.sh` refuses otherwise.
 - Each showcase names the versions in its own build, as a consumer project does. `scripts/verify_pins.sh` fails when
   one differs from the pins.
-- Each build takes only the family from `.rdg-local-repo/` and everything else from Maven Central, and refuses a jar
-  there whose record does not match.
+- Each build resolves from `.rdg-local-repo/` and Maven Central only, never from Maven local or Ivy local, and refuses
+  a development build in `.rdg-local-repo/` whose record does not match.
 
 ## Repository layout
 

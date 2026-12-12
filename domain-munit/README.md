@@ -8,7 +8,6 @@ Mill 1.4.0 (`//| mill-version` in `build.mill`), Scala 3.3.9, compiled for Java 
 its own:
 
 ```bash
-../scripts/install_core.sh && ../scripts/install_scala.sh   # the pinned development builds, once
 mill ledger.test
 ```
 

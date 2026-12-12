@@ -7,9 +7,8 @@ requests that random-data-generator generates, and judge the answers by the serv
 sbt 1.13.1, Scala 3.3.9, compiled for Java 17, built with JDK 21. It builds on its own:
 
 ```bash
-../scripts/install_core.sh && ../scripts/install_scala.sh   # the pinned development builds, once
 sbt test
-sbt run                                                     # serves http://127.0.0.1:8080 until stopped
+sbt run    # serves http://127.0.0.1:8080 until stopped
 ```
 
 ## The service
