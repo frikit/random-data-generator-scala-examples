@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Installs random-data-generator-core at coreRevision (rdg.properties) as coreVersion, the development version
+# A released coreVersion (rdg.properties) comes from Maven Central, and this script does nothing. A development
+# build is built from its commit: this script installs random-data-generator-core at coreRevision as coreVersion,
 # <X.Y.Z>-dev.<first 12 characters of coreRevision>, where X.Y.Z is core's next release (its development line without
-# -SNAPSHOT, for example 0.2.0-dev.<sha12>), into .rdg-local-repo/ at the repository root: a Maven repository
-# of this repository's own, which is the only place the showcases take the family from until it is on Maven Central.
-# It never writes to ~/.m2. It builds a fresh clone of that commit: the sibling checkout
-# ${RDG_CORE_DIR:-../random-data-generator-core} when it has the commit, else GitHub. The checkout itself is never
-# touched. Core's own build and verification metadata produce the jar.
+# -SNAPSHOT, for example 0.2.0-dev.<sha12>), into .rdg-local-repo/ at the repository root: a Maven repository of this
+# repository's own, the only place the showcases take a development build of the family from. It never writes to
+# ~/.m2. It builds a fresh clone of that commit: the sibling checkout ${RDG_CORE_DIR:-../random-data-generator-core}
+# when it has the commit, else GitHub. The checkout itself is never touched. Core's own build and verification
+# metadata produce the jar.
 #
 # It records the commit and the jar's SHA-256 next to the jar, and installs again when either differs; both showcase
 # builds refuse a core whose record does not match, so a jar installed some other way is never used.
