@@ -8,6 +8,7 @@ import mill.scalalib.scalafmt.ScalafmtModule
 
 import java.nio.file.Files
 import java.security.MessageDigest
+import java.util.regex.Pattern
 
 object ledger extends ScalaModule with ScalafmtModule {
   // Sources in src/ and tests in test/src/, next to build.mill.
@@ -34,12 +35,14 @@ object ledger extends ScalaModule with ScalafmtModule {
     val problems = modules.filter(_._2.contains("-dev.")).flatMap { (artifactId, version, record) =>
       val directory = repository / "io" / "github" / "frikit" / artifactId / version
       val jar = directory / s"$artifactId-$version.jar"
-      val commit = version.substring(version.indexOf("-dev.") + "-dev.".length)
       val recorded = if (os.isFile(directory / record)) os.read(directory / record).trim.split(' ').toList else Nil
       val matches = os.isFile(jar) && (recorded match {
         case List(revision, digest) =>
           val actual = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(jar.toNIO))
-          revision.startsWith(commit) && digest == actual.map(byte => f"$byte%02x").mkString
+          // The version is <X.Y.Z>-dev. and exactly the first 12 characters of the commit it was built from.
+          val namedAfter =
+            Pattern.matches(s"[0-9]+\\.[0-9]+\\.[0-9]+-dev\\.${Pattern.quote(revision.take(12))}", version)
+          namedAfter && digest == actual.map(byte => f"$byte%02x").mkString
         case _ => false
       })
       Option.unless(matches)(

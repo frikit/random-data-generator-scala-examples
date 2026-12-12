@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Installs the random-data-generator-scala modules (artifacts random-data-generator-scala_3, -scalatest_3 and
 # -munit_3) at rdgScalaRevision (rdg.properties) as rdgScalaVersion, the development version
-# 0.1.0-dev.<first 12 characters of rdgScalaRevision>, into .rdg-local-repo/ at the repository root, where the
+# <X.Y.Z>-dev.<first 12 characters of rdgScalaRevision>, where X.Y.Z is scala's next release (its development line
+# without -SNAPSHOT, for example 0.2.0-dev.<sha12>), into .rdg-local-repo/ at the repository root, where the
 # showcases find them until they are on Maven Central. It never writes to ~/.m2 or ~/.ivy2/local. It builds a fresh
 # clone of that commit: the sibling checkout ${RDG_SCALA_DIR:-../random-data-generator-scala} when it has the commit,
 # else GitHub. The checkout itself is never touched. The scala repository's own sbt build produces the jars.
@@ -35,8 +36,9 @@ if [[ ! "$scala_revision" =~ ^[0-9a-f]{40}$ ]]; then
   echo "rdgScalaRevision in rdg.properties must be a full 40-character commit SHA, not '$scala_revision'." >&2
   exit 1
 fi
-if [[ "$scala_version" != "0.1.0-dev.${scala_revision:0:12}" ]]; then
-  echo "rdgScalaVersion $scala_version must be 0.1.0-dev.${scala_revision:0:12}, named after rdgScalaRevision." >&2
+if [[ ! "$scala_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-dev\.${scala_revision:0:12}$ ]]; then
+  echo "rdgScalaVersion $scala_version must be <X.Y.Z>-dev.${scala_revision:0:12}, named after rdgScalaRevision," \
+    "with X.Y.Z scala's next release." >&2
   exit 1
 fi
 

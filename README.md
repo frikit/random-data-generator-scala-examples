@@ -48,8 +48,8 @@ One showcase at a time:
 | `rdgScalaVersion` | The version of random-data-generator-scala (its `scala`, `scalatest` and `munit` modules): `0.1.0`, from Maven Central; not the version of the Scala compiler |
 
 - With released versions, `scripts/install_core.sh` and `scripts/install_scala.sh` do nothing. A development build
-  (`0.1.0-dev.<first 12 characters>`, with `coreRevision` or `rdgScalaRevision` naming its commit) is built from a
-  fresh clone, after checking that the commit is on its repository's `main`, and published into `.rdg-local-repo/`
+  (`<X.Y.Z>-dev.<first 12 characters>`, with `X.Y.Z` the next release and `coreRevision` or `rdgScalaRevision`
+  naming its commit, for example `0.2.0-dev.<sha12>`) is built from a fresh clone, after checking that the commit is on its repository's `main`, and published into `.rdg-local-repo/`
   (git-ignored), with the commit and each jar's SHA-256 recorded beside the jar. The scripts never write to `~/.m2`
   or `~/.ivy2/local`.
 - The scala version must be built against the same core, because a showcase cannot take two versions of core: the

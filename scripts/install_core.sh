@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Installs random-data-generator-core at coreRevision (rdg.properties) as coreVersion, the development version
-# 0.1.0-dev.<first 12 characters of coreRevision>, into .rdg-local-repo/ at the repository root: a Maven repository
+# <X.Y.Z>-dev.<first 12 characters of coreRevision>, where X.Y.Z is core's next release (its development line without
+# -SNAPSHOT, for example 0.2.0-dev.<sha12>), into .rdg-local-repo/ at the repository root: a Maven repository
 # of this repository's own, which is the only place the showcases take the family from until it is on Maven Central.
 # It never writes to ~/.m2. It builds a fresh clone of that commit: the sibling checkout
 # ${RDG_CORE_DIR:-../random-data-generator-core} when it has the commit, else GitHub. The checkout itself is never
@@ -28,8 +29,9 @@ if [[ ! "$core_revision" =~ ^[0-9a-f]{40}$ ]]; then
   echo "coreRevision in rdg.properties must be a full 40-character commit SHA, not '$core_revision'." >&2
   exit 1
 fi
-if [[ "$core_version" != "0.1.0-dev.${core_revision:0:12}" ]]; then
-  echo "coreVersion $core_version must be 0.1.0-dev.${core_revision:0:12}, named after coreRevision." >&2
+if [[ ! "$core_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-dev\.${core_revision:0:12}$ ]]; then
+  echo "coreVersion $core_version must be <X.Y.Z>-dev.${core_revision:0:12}, named after coreRevision," \
+    "with X.Y.Z core's next release." >&2
   exit 1
 fi
 

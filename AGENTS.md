@@ -55,7 +55,7 @@ API its README names**, so what a reader copies from it works.
   stops without them).
 - **Network:** Maven Central; GitHub when a development build is pinned and a sibling checkout lacks its commit.
 - **The pinned builds:** the pins are the released 0.1.0 of core and scala, from Maven Central, and the install
-  scripts do nothing. For a development build (`0.1.0-dev.<sha12>` with `coreRevision` or `rdgScalaRevision`),
+  scripts do nothing. For a development build (`0.2.0-dev.<sha12>` with `coreRevision` or `rdgScalaRevision`),
   `scripts/install_core.sh` and `scripts/install_scala.sh` build core at `coreRevision` and scala at
   `rdgScalaRevision` from the sibling checkouts `../random-data-generator-core` and `../random-data-generator-scala` (or
   `RDG_CORE_DIR`, `RDG_SCALA_DIR`) when they have those commits, else from GitHub, and never touch the checkouts.
@@ -118,8 +118,9 @@ tool from the showcase's directory.
   6. A row in the README's showcase table and in the layout table here.
 - **Moving the pins:** change `coreVersion` and `rdgScalaVersion` in `rdg.properties` and in every showcase's build;
   the scala version must be built against the same core. For a development build, set `coreRevision` and
-  `coreVersion` (`0.1.0-dev.<first 12 characters>`), or `rdgScalaRevision` and `rdgScalaVersion`, together; the
-  scala commit must pin the same core commit, and both commits must be on their repository's `main`. Then reread what `AGENTS.md` and the READMEs say
+  `coreVersion` (`<X.Y.Z>-dev.<first 12 characters>`, with `X.Y.Z` the next release of core), or `rdgScalaRevision`
+  and `rdgScalaVersion` (the same, with the next release of scala), together; the scala commit must pin the same core
+  commit, and both commits must be on their repository's `main`. Then reread what `AGENTS.md` and the READMEs say
   about the library's behaviour: a new pin can make a sentence untrue.
 - **Upgrading a dependency** (after the owner agrees): change its version in the showcase's build
   (`http-service/build.sbt` and `http-service/project/plugins.sbt`, `domain-munit/build.mill`) to the latest stable
@@ -150,8 +151,10 @@ Eight repositories under [github.com/frikit](https://github.com/frikit), checked
 | [random-data-generator-kotlin-examples](https://github.com/frikit/random-data-generator-kotlin-examples) | Showcase projects in Kotlin | core, kotlin |
 | [random-data-generator-scala-examples](https://github.com/frikit/random-data-generator-scala-examples) | Showcase projects in Scala | core, scala |
 
-Until a repository is on Maven Central, the repositories that build against it pin one of its merged commits, as a
-`0.1.0-dev.<sha12>` version that the install scripts build. A change that crosses repositories lands in this order:
+Every repository that builds against another one uses a released version of it from Maven Central. When it needs a
+merged change that is not released yet, it pins that commit as a development build instead, which the install scripts
+build: `<X.Y.Z>-dev.<sha12>`, where `X.Y.Z` is the next release of the pinned repository (its development line without
+`-SNAPSHOT`), for example `0.2.0-dev.<sha12>`. A change that crosses repositories lands in this order:
 core first, then each repository moves its pin to the merged commit (java before kotlin), the benchmarks and
 `-examples` repositories last. The user guides of every module are on the [documentation site](https://frikit.github.io/random-data-generator-core/).
 
