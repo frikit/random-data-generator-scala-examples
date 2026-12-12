@@ -25,9 +25,10 @@ API its README names**, so what a reader copies from it works.
 5. **jqwik is not used.** No jqwik module, and no library that depends on it.
 6. **Scala 3.3 (the LTS line) for Java 17.** Showcases compile with Scala 3.3.9 and `-release 17` and build with
    JDK 21.
-7. **The family comes only from `.rdg-local-repo/`**, which only the install scripts write; everything else comes
-   from Maven Central. Never resolve the family from Maven local or Ivy local, never write to `~/.m2` or
-   `~/.ivy2/local`, and never change the user's global sbt or Mill configuration.
+7. **The family comes only from Maven Central or `.rdg-local-repo/`**: a release from Maven Central, a development
+   build from `.rdg-local-repo/`, which only the install scripts write; everything else comes from Maven Central.
+   Never resolve the family from Maven local or Ivy local, never write to `~/.m2` or `~/.ivy2/local`, and never
+   change the user's global sbt or Mill configuration.
 8. **No CI, no GitHub workflow, no Dependabot**, unless the owner asks for one.
 9. **Ask before you:** add or remove a showcase, add a dependency or upgrade one, move the pins, or change what a
    showcase demonstrates, or merge a pull request. Stop and report
@@ -52,8 +53,10 @@ API its README names**, so what a reader copies from it works.
 - **A JDK 21 or later** as `JAVA_HOME` (on macOS, `/usr/libexec/java_home -v 21`); the code targets Java 17.
 - **On `PATH`:** `git`, `python3` (the documentation check), and the `sbt` runner and `mill` (`scripts/check.sh`
   stops without them).
-- **Network:** Maven Central; GitHub when a sibling checkout lacks a pinned commit.
-- **The pinned builds:** `scripts/install_core.sh` and `scripts/install_scala.sh` build core at `coreRevision` and scala at
+- **Network:** Maven Central; GitHub when a development build is pinned and a sibling checkout lacks its commit.
+- **The pinned builds:** the pins are the released 0.1.0 of core and scala, from Maven Central, and the install
+  scripts do nothing. For a development build (`0.1.0-dev.<sha12>` with `coreRevision` or `rdgScalaRevision`),
+  `scripts/install_core.sh` and `scripts/install_scala.sh` build core at `coreRevision` and scala at
   `rdgScalaRevision` from the sibling checkouts `../random-data-generator-core` and `../random-data-generator-scala` (or
   `RDG_CORE_DIR`, `RDG_SCALA_DIR`) when they have those commits, else from GitHub, and never touch the checkouts.
   `RDG_CORE_REINSTALL=1` and `RDG_SCALA_REINSTALL=1` build them again.
@@ -71,9 +74,9 @@ API its README names**, so what a reader copies from it works.
 | `domain-munit/` | Mill showcase: a bank ledger in plain Scala 3; `LedgerFixtures` holds its fixtures |
 | `scripts/check.sh` | The gate |
 | `scripts/verify_contributor_docs.py`, `scripts/contributor-docs-allowlist.txt` | The docs check that `scripts/check.sh` runs first, and its exceptions |
-| `scripts/install_core.sh`, `scripts/install_scala.sh` | Build the pinned commits and publish them into `.rdg-local-repo/` |
+| `scripts/install_core.sh`, `scripts/install_scala.sh` | Build a pinned development build's commits and publish them into `.rdg-local-repo/`; nothing for a release |
 | `scripts/verify_pins.sh` | Fails when a showcase's build names other versions than the pins |
-| `rdg.properties` | The pins: `coreRevision`, `coreVersion`, `rdgScalaRevision`, `rdgScalaVersion` |
+| `rdg.properties` | The pins: `coreVersion` and `rdgScalaVersion` (with `coreRevision` and `rdgScalaRevision` for a development build) |
 | `.rdg-local-repo/` | The repository's own Maven repository (git-ignored) |
 
 ## Commands
@@ -81,7 +84,7 @@ API its README names**, so what a reader copies from it works.
 ```bash
 export JAVA_HOME=/path/to/jdk-21
 scripts/check.sh                                          # the gate; required before every commit
-scripts/install_core.sh && scripts/install_scala.sh       # the pinned builds, once
+scripts/install_core.sh && scripts/install_scala.sh       # a pinned development build, once
 (cd http-service && sbt --no-global test)                 # one sbt showcase
 (cd http-service && sbt --no-global scalafmtAll scalafmtSbt)   # format it
 (cd domain-munit && mill ledger.test)                     # the Mill showcase
@@ -94,7 +97,7 @@ tool from the showcase's directory.
 ## How to work
 
 - **Reading the API.** Use the family's documentation, the README of random-data-generator-scala (its "Limits of
-  this version") and the public API of the pinned commits, not memory. Where the library does not do what a showcase
+  this version") and the public API of the pinned versions, not memory. Where the library does not do what a showcase
   needs, say so in the showcase's README and handle it in the open (an override, a fixture), never by hiding it.
 - **Sessions.** Generate in the test body, on the test's thread: `RdgSuite` keeps the test's session on that thread
   only, and on other threads (an `IO`, a `Future`) `rdgSession` fails. A fixture takes the
@@ -113,9 +116,10 @@ tool from the showcase's directory.
   5. Tests that generate many objects and judge them with something independent of the library (the service, an
      invariant, a recount), plus at least one that shows the check refuses bad data.
   6. A row in the README's showcase table and in the layout table here.
-- **Moving the pins:** change `coreRevision` and `coreVersion` (`0.1.0-dev.<first 12 characters>`), or
-  `rdgScalaRevision` and `rdgScalaVersion`, together, in `rdg.properties` and in every showcase's build; the scala
-  commit must pin the same core commit. Both commits must be on their repository's `main`. Then reread what `AGENTS.md` and the READMEs say
+- **Moving the pins:** change `coreVersion` and `rdgScalaVersion` in `rdg.properties` and in every showcase's build;
+  the scala version must be built against the same core. For a development build, set `coreRevision` and
+  `coreVersion` (`0.1.0-dev.<first 12 characters>`), or `rdgScalaRevision` and `rdgScalaVersion`, together; the
+  scala commit must pin the same core commit, and both commits must be on their repository's `main`. Then reread what `AGENTS.md` and the READMEs say
   about the library's behaviour: a new pin can make a sentence untrue.
 - **Upgrading a dependency** (after the owner agrees): change its version in the showcase's build
   (`http-service/build.sbt` and `http-service/project/plugins.sbt`, `domain-munit/build.mill`) to the latest stable
