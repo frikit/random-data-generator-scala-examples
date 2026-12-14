@@ -13,7 +13,7 @@ import java.util.regex.Pattern
  * The check that the development builds of random-data-generator in the repository's .rdg-local-repo/ are the ones
  * that scripts/install_core.sh and scripts/install_scala.sh built: each jar has a record of the commit it was built
  * from and its SHA-256, and the commit must be the one the version is named after: <X.Y.Z>-dev.<first 12 characters>,
- * with X.Y.Z the next release of the module's repository, for example 0.2.0-dev.<sha12>.
+ * with X.Y.Z the next release of the module's repository, for example 0.3.0-dev.<sha12>.
  * A released version comes from Maven Central and is not checked.
  */
 object RdgLocalRepository {

@@ -3,7 +3,7 @@
 # build is built from its commit: this script installs the random-data-generator-scala modules (artifacts
 # random-data-generator-scala_3, -scalatest_3 and -munit_3) at rdgScalaRevision as rdgScalaVersion,
 # <X.Y.Z>-dev.<first 12 characters of rdgScalaRevision>, where X.Y.Z is scala's next release (its development line
-# without -SNAPSHOT, for example 0.2.0-dev.<sha12>), into .rdg-local-repo/ at the repository root, where the
+# without -SNAPSHOT, for example 0.3.0-dev.<sha12>), into .rdg-local-repo/ at the repository root, where the
 # showcases find them. It never writes to ~/.m2 or ~/.ivy2/local. It builds a fresh clone of that commit: the sibling
 # checkout ${RDG_SCALA_DIR:-../random-data-generator-scala} when it has the commit, else GitHub. The checkout itself
 # is never touched. The scala repository's own sbt build produces the jars.

@@ -49,7 +49,7 @@ One showcase at a time:
 
 - With released versions, `scripts/install_core.sh` and `scripts/install_scala.sh` do nothing. A development build
   (`<X.Y.Z>-dev.<first 12 characters>`, with `X.Y.Z` the next release and `coreRevision` or `rdgScalaRevision`
-  naming its commit, for example `0.2.0-dev.<sha12>`) is built from a fresh clone, after checking that the commit is on its repository's `main`, and published into `.rdg-local-repo/`
+  naming its commit, for example `0.3.0-dev.<sha12>`) is built from a fresh clone, after checking that the commit is on its repository's `main`, and published into `.rdg-local-repo/`
   (git-ignored), with the commit and each jar's SHA-256 recorded beside the jar. The scripts never write to `~/.m2`
   or `~/.ivy2/local`.
 - The scala version must be built against the same core, because a showcase cannot take two versions of core: the
