@@ -54,7 +54,7 @@ API its README names**, so what a reader copies from it works.
 - **On `PATH`:** `git`, `python3` (the documentation check), and the `sbt` runner and `mill` (`scripts/check.sh`
   stops without them).
 - **Network:** Maven Central; GitHub when a development build is pinned and a sibling checkout lacks its commit.
-- **The pinned builds:** the pins are the released 0.1.0 of core and scala, from Maven Central, and the install
+- **The pinned builds:** the pins are the released 0.2.0 of core and scala, from Maven Central, and the install
   scripts do nothing. For a development build (`0.2.0-dev.<sha12>` with `coreRevision` or `rdgScalaRevision`),
   `scripts/install_core.sh` and `scripts/install_scala.sh` build core at `coreRevision` and scala at
   `rdgScalaRevision` from the sibling checkouts `../random-data-generator-core` and `../random-data-generator-scala` (or

@@ -10,7 +10,7 @@ demonstration.
 - **Documentation of the Scala API:** [frikit.github.io/random-data-generator-core/scala/](https://frikit.github.io/random-data-generator-core/scala/),
   and the limits of this version in the
   [README of random-data-generator-scala](https://github.com/frikit/random-data-generator-scala#limits-of-this-version)
-- **Status:** the showcases build against the released 0.1.0 of random-data-generator-core and
+- **Status:** the showcases build against the released 0.2.0 of random-data-generator-core and
   random-data-generator-scala from Maven Central.
 
 ## Showcases
@@ -44,8 +44,8 @@ One showcase at a time:
 
 | Property | What it is |
 | --- | --- |
-| `coreVersion` | The version of random-data-generator-core: `0.1.0`, from Maven Central |
-| `rdgScalaVersion` | The version of random-data-generator-scala (its `scala`, `scalatest` and `munit` modules): `0.1.0`, from Maven Central; not the version of the Scala compiler |
+| `coreVersion` | The version of random-data-generator-core: `0.2.0`, from Maven Central |
+| `rdgScalaVersion` | The version of random-data-generator-scala (its `scala`, `scalatest` and `munit` modules): `0.2.0`, from Maven Central; not the version of the Scala compiler |
 
 - With released versions, `scripts/install_core.sh` and `scripts/install_scala.sh` do nothing. A development build
   (`<X.Y.Z>-dev.<first 12 characters>`, with `X.Y.Z` the next release and `coreRevision` or `rdgScalaRevision`
